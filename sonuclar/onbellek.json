@@ -1,0 +1,34 @@
+{
+ "haber": {
+  "lambda_c": 0.1,
+  "K": 100,
+  "pp_once": 542.7473430853869,
+  "pp_sonra": 436.9625297700555,
+  "ilk1_once": 0.0977715648384179,
+  "ilk3_once": 0.16256886769180165,
+  "ilk1_sonra": 0.09999177699202368,
+  "ilk3_sonra": 0.16413123920730202,
+  "yeni_kelime_isabeti": 0.0,
+  "tamamlama_ilk1_once": 0.2632195297720926,
+  "tamamlama_ilk3_once": 0.3909557697504729,
+  "tamamlama_ilk1_sonra": 0.3007837131789929,
+  "tamamlama_ilk3_sonra": 0.4387892982614179,
+  "tamamlama_yeni_kelime": 0.01450319791009819
+ },
+ "vikipedi": {
+  "lambda_c": 0.02,
+  "K": 25,
+  "pp_once": 315.15324044789685,
+  "pp_sonra": 308.2892406971329,
+  "ilk1_once": 0.1005912089795219,
+  "ilk3_once": 0.16708079856053465,
+  "ilk1_sonra": 0.10067689144032217,
+  "ilk3_sonra": 0.16690943363893412,
+  "yeni_kelime_isabeti": 0.0,
+  "tamamlama_ilk1_once": 0.24537667899552268,
+  "tamamlama_ilk3_once": 0.3637336967101421,
+  "tamamlama_ilk1_sonra": 0.25326065797157876,
+  "tamamlama_ilk3_sonra": 0.37395366945688147,
+  "tamamlama_yeni_kelime": 0.004379988320031147
+ }
+}

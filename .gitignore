@@ -1,0 +1,12 @@
+# raw corpora and preprocessed text (download, see README)
+data/
+veri/
+# intermediate build artefact (python demo_disa_aktar.py)
+demo/modeller.json.gz.b64
+node_modules/
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+.DS_Store
+.vscode/

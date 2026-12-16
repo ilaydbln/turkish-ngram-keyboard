@@ -1,0 +1,453 @@
+{
+ "veri": {
+  "haber": {
+   "egitim": {
+    "cumle": 23763,
+    "kelime": 345356
+   },
+   "dogrulama": {
+    "cumle": 2770,
+    "kelime": 39512
+   },
+   "test": {
+    "cumle": 2311,
+    "kelime": 35254
+   },
+   "egitim_esit": {
+    "cumle": 15965,
+    "kelime": 232916
+   },
+   "tur_sayisi_egitim_esit": 42762
+  },
+  "vikipedi": {
+   "egitim": {
+    "cumle": 15912,
+    "kelime": 232911
+   },
+   "dogrulama": {
+    "cumle": 1989,
+    "kelime": 29085
+   },
+   "test": {
+    "cumle": 1990,
+    "kelime": 28885
+   },
+   "egitim_esit": {
+    "cumle": 15912,
+    "kelime": 232911
+   },
+   "tur_sayisi_egitim_esit": 58132
+  }
+ },
+ "AS1": {
+  "1": {
+   "V": 25267,
+   "egitim_mle": 2351.1278377523217,
+   "test_mle": 1300.9378197734948,
+   "test_mle_sifir": 0,
+   "test_N": 37565,
+   "test_laplace": 1324.4005555504448,
+   "k": 0.001,
+   "test_addk": 1300.9562026617434,
+   "test_interp": 1300.9562026617434
+  },
+  "2": {
+   "V": 25267,
+   "egitim_mle": 36.2707378735169,
+   "test_mle": "inf",
+   "test_mle_sifir": 14636,
+   "test_N": 37565,
+   "test_laplace": 4799.894322607623,
+   "k": 0.005,
+   "test_addk": 1217.0731333933047,
+   "lambdalar": [
+    0.6,
+    0.4,
+    0.0
+   ],
+   "test_interp": 550.9994971815719,
+   "top1": 0.08050324808815064,
+   "top3": 0.1475207630951402
+  },
+  "3": {
+   "V": 25267,
+   "egitim_mle": 3.8570684299224602,
+   "test_mle": "inf",
+   "test_mle_sifir": 27847,
+   "test_N": 37565,
+   "test_laplace": 14298.917226291594,
+   "k": 0.001,
+   "test_addk": 6283.843290656712,
+   "lambdalar": [
+    0.5,
+    0.4,
+    0.1
+   ],
+   "test_interp": 542.7473430853869,
+   "top1": 0.0977715648384179,
+   "top3": 0.16256886769180165
+  }
+ },
+ "AS2": {
+  "haber->haber": {
+   "pp": 719.6466016200687,
+   "oov": 0.15728711635559087,
+   "top1": 0.08930186662281063,
+   "top3": 0.15204341748211495,
+   "n_tahmin": 12161,
+   "lambdalar": [
+    0.6,
+    0.3,
+    0.1
+   ]
+  },
+  "haber->vikipedi": {
+   "pp": 1512.4247739645834,
+   "oov": 0.19293751081876406,
+   "top1": 0.06229114900179933,
+   "top3": 0.11044469197155342,
+   "n_tahmin": 11671,
+   "lambdalar": [
+    0.6,
+    0.3,
+    0.1
+   ]
+  },
+  "vikipedi->haber": {
+   "pp": 2227.5181259221017,
+   "oov": 0.15728711635559087,
+   "top1": 0.04785790642216923,
+   "top3": 0.092262149494285,
+   "n_tahmin": 12161,
+   "lambdalar": [
+    0.6,
+    0.3,
+    0.1
+   ]
+  },
+  "vikipedi->vikipedi": {
+   "pp": 460.99961507279255,
+   "oov": 0.19293751081876406,
+   "top1": 0.101876445891526,
+   "top3": 0.16682375117813383,
+   "n_tahmin": 11671,
+   "lambdalar": [
+    0.6,
+    0.3,
+    0.1
+   ]
+  }
+ },
+ "AS2_ornek": {
+  "kredi kartı": {
+   "haber": [
+    "limiti",
+    "da",
+    "aradı"
+   ],
+   "vikipedi": [
+    "<SAYI>",
+    "ve",
+    "bir"
+   ]
+  },
+  "hava durumu": {
+   "haber": [
+    "ile",
+    "hakkında",
+    "ağır"
+   ],
+   "vikipedi": [
+    "olan",
+    "ya",
+    "protesto"
+   ]
+  },
+  "üniversite": {
+   "haber": [
+    "öğrencisi",
+    "öğrencilerinin",
+    "öğrencileri"
+   ],
+   "vikipedi": [
+    "öğrencisi",
+    "<SAYI>",
+    "ile"
+   ]
+  },
+  "en büyük": {
+   "haber": [
+    "bir",
+    "<SAYI>",
+    "ve"
+   ],
+   "vikipedi": [
+    "bir",
+    "<SAYI>",
+    "ve"
+   ]
+  },
+  "dünya kupası": {
+   "haber": [
+    "sonrası",
+    "a",
+    "b"
+   ],
+   "vikipedi": [
+    "<SAYI>",
+    "ve",
+    "elemeleri"
+   ]
+  },
+  "olarak": {
+   "haber": [
+    "<SAYI>",
+    "da",
+    "bir"
+   ],
+   "vikipedi": [
+    "<SAYI>",
+    "da",
+    "ve"
+   ]
+  },
+  "<SAYI> yılında": {
+   "haber": [
+    "<SAYI>",
+    "işlediği",
+    "bir"
+   ],
+   "vikipedi": [
+    "<SAYI>",
+    "ve",
+    "bir"
+   ]
+  },
+  "doğu karadeniz": {
+   "haber": [
+    "bir",
+    "e",
+    "mahallesi'nde"
+   ],
+   "vikipedi": [
+    "bölümünde",
+    "yolundan",
+    "bölgesinin"
+   ]
+  },
+  "film": {
+   "haber": [
+    "ve",
+    "daha",
+    "şube"
+   ],
+   "vikipedi": [
+    "<SAYI>",
+    "ve",
+    "festivali'nde"
+   ]
+  },
+  "ilk kez": {
+   "haber": [
+    "daha",
+    "de",
+    "bu"
+   ],
+   "vikipedi": [
+    "<SAYI>",
+    "bir",
+    "daha"
+   ]
+  },
+  "ödülü": {
+   "haber": [
+    "geçen",
+    "koymasını",
+    "<SAYI>"
+   ],
+   "vikipedi": [
+    "ilk",
+    "aldıktan",
+    "<SAYI>"
+   ]
+  },
+  "ankara": {
+   "haber": [
+    "<SAYI>",
+    "büyükşehir",
+    "cumhuriyet"
+   ],
+   "vikipedi": [
+    "<SAYI>",
+    "ve",
+    "üniversitesi"
+   ]
+  }
+ },
+ "zincir": [
+  {
+   "cumle": "kredi kartı limiti arttı",
+   "adimlar": [
+    {
+     "w": "kredi",
+     "h": "<s>",
+     "C_hw": 5,
+     "C_h": 23763,
+     "mle": 0.0002104111433741531,
+     "laplace": 0.0001223740566999796,
+     "interpolasyon": 0.00014806124881791823
+    },
+    {
+     "w": "kartı",
+     "h": "kredi",
+     "C_hw": 3,
+     "C_h": 41,
+     "mle": 0.07317073170731707,
+     "laplace": 0.000158052789631737,
+     "interpolasyon": 0.029280463500349352
+    },
+    {
+     "w": "limiti",
+     "h": "kartı",
+     "C_hw": 1,
+     "C_h": 7,
+     "mle": 0.14285714285714285,
+     "laplace": 7.913270554720265e-05,
+     "interpolasyon": 0.0571489425515684
+    },
+    {
+     "w": "arttı",
+     "h": "limiti",
+     "C_hw": 0,
+     "C_h": 3,
+     "mle": 0.0,
+     "laplace": 3.9572615749901066e-05,
+     "interpolasyon": 3.95551566232067e-05
+    },
+    {
+     "w": "</s>",
+     "h": "arttı",
+     "C_hw": 15,
+     "C_h": 25,
+     "mle": 0.6,
+     "laplace": 0.0006326111023248458,
+     "interpolasyon": 0.2761534131536109
+    }
+   ],
+   "logP": {
+    "mle": "inf",
+    "laplace": -44.708421829643754,
+    "interpolasyon": -26.635426891274616
+   }
+  },
+  {
+   "cumle": "hava durumu açıklandı",
+   "adimlar": [
+    {
+     "w": "hava",
+     "h": "<s>",
+     "C_hw": 6,
+     "C_h": 23763,
+     "mle": 0.0002524933720489837,
+     "laplace": 0.00014276973281664287,
+     "interpolasyon": 0.0002196628186892136
+    },
+    {
+     "w": "durumu",
+     "h": "hava",
+     "C_hw": 1,
+     "C_h": 77,
+     "mle": 0.012987012987012988,
+     "laplace": 7.891414141414142e-05,
+     "interpolasyon": 0.005333248242986419
+    },
+    {
+     "w": "açıklandı",
+     "h": "durumu",
+     "C_hw": 0,
+     "C_h": 90,
+     "mle": 0.0,
+     "laplace": 3.943684189770083e-05,
+     "interpolasyon": 5.781138275699441e-05
+    },
+    {
+     "w": "</s>",
+     "h": "açıklandı",
+     "C_hw": 33,
+     "C_h": 37,
+     "mle": 0.8918918918918919,
+     "laplace": 0.001343661081251976,
+     "interpolasyon": 0.3929101699103677
+    }
+   ],
+   "logP": {
+    "mle": "inf",
+    "laplace": -35.0545949450371,
+    "interpolasyon": -24.34971076630379
+   }
+  },
+  {
+   "cumle": "kedi gökyüzüne şarkı söyledi",
+   "adimlar": [
+    {
+     "w": "kedi",
+     "h": "<s>",
+     "C_hw": 1,
+     "C_h": 23763,
+     "mle": 4.208222867483062e-05,
+     "laplace": 4.0791352233326534e-05,
+     "interpolasyon": 3.052506107027303e-05
+    },
+    {
+     "w": "<UNK>",
+     "h": "kedi",
+     "C_hw": 2,
+     "C_h": 8,
+     "mle": 0.25,
+     "laplace": 0.00011869436201780416,
+     "interpolasyon": 0.1445056366098188
+    },
+    {
+     "w": "şarkı",
+     "h": "<UNK>",
+     "C_hw": 3,
+     "C_h": 29253,
+     "mle": 0.00010255358424776946,
+     "laplace": 7.336757153338224e-05,
+     "interpolasyon": 7.296982943323627e-05
+    },
+    {
+     "w": "söyledi",
+     "h": "şarkı",
+     "C_hw": 0,
+     "C_h": 20,
+     "mle": 0.0,
+     "laplace": 3.954601178471151e-05,
+     "interpolasyon": 0.0005887632928146537
+    },
+    {
+     "w": "</s>",
+     "h": "söyledi",
+     "C_hw": 282,
+     "C_h": 386,
+     "mle": 0.7305699481865285,
+     "laplace": 0.011031848126924726,
+     "interpolasyon": 0.32838139242822234
+    }
+   ],
+   "logP": {
+    "mle": "inf",
+    "laplace": -43.3110423478429,
+    "interpolasyon": -30.407929698667665
+   }
+  }
+ ],
+ "baglam": {
+  "tri_bag_sayisi": 195500,
+  "tri_bag_tek_gozlem": 0.7802659846547314,
+  "bi_bag_sayisi": 25267,
+  "bi_bag_tek_gozlem": 0.0,
+  "tri_tur": 296915,
+  "bi_tur": 199369
+ }
+}

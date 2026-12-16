@@ -1,0 +1,16 @@
+{
+  "name": "Klavyen Aklını Okuyor · Turkish n-gram keyboard",
+  "short_name": "n-gram Klavye",
+  "description": "Offline Turkish next-word prediction keyboard: interpolated trigram model + cache model that learns from you.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121316",
+  "theme_color": "#0f1012",
+  "lang": "tr",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klavyen Aklını Okuyor · Türkçe n-gram klavye</title>
+<meta name="description" content="A Turkish next-word prediction keyboard built from scratch with an interpolated trigram language model and a cache model that learns from the user. Runs fully offline in the browser.">
+<meta name="theme-color" content="#0f1012">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="n-gram Klavye">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Renkler: önce açık tema (her tarayıcıda çalışır), destekleyen tarayıcılarda sistem temasına uyar */
+:root{color-scheme:light;--bg:#fff;--ink:#15171b;--soft:#5b606a;--line:#e3e5e9;--panel:#f6f7f9;--kb:#d2d5db;--key:#fff;--kw:#adb2bc;--acc:#ff5a1f;--blue:#2457d6;--bad:#c42b2b;--good:#1f8a4c}
+@supports (color:light-dark(#000,#fff)){
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121316);--ink:light-dark(#15171b,#eceef2);--soft:light-dark(#5b606a,#a4a9b3);--line:light-dark(#e3e5e9,#2a2d33);--panel:light-dark(#f6f7f9,#1a1c20);--kb:light-dark(#d2d5db,#2b2d31);--key:light-dark(#fff,#4a4c52);--kw:light-dark(#adb2bc,#3a3c41);--blue:light-dark(#2457d6,#6f9bff);--bad:light-dark(#c42b2b,#ff7b7b);--good:light-dark(#1f8a4c,#5fd394)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.2vw,46px);font-weight:800}
+h2{font-size:22px;margin-bottom:6px}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.top p,.note,.formula,.stats,footer{color:var(--soft)}
+.note,.formula,.stats,footer{font-size:13.5px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{font:600 15px Inter,sans-serif;border:0;background:none;color:var(--ink);padding:10px 16px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.phone{background:#0f1012;border-radius:38px;padding:14px}
+.screen{background:var(--bg);border-radius:26px;overflow:hidden}
+.bar{display:flex;justify-content:space-between;font:600 13px Inter,sans-serif;padding:10px 22px 4px}
+textarea{display:block;width:calc(100% - 28px);margin:6px 14px 10px;min-height:118px;font:17px/1.45 Inter;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.kbd{background:var(--kb);padding:6px 5px 10px}
+.sug{display:grid;grid-template-columns:repeat(3,1fr);margin:2px 2px 8px}
+.chip{border:0;border-left:1px solid #8884;background:none;color:var(--ink);font:600 16px Inter,sans-serif;min-height:50px;cursor:pointer;overflow:hidden;white-space:nowrap;padding:4px 6px}
+.chip:first-child{border-left:0}.chip.on{color:var(--acc)}
+.chip small{display:block;font:500 11px Inter,sans-serif;color:var(--soft)}
+.mix{display:flex;height:3px;border-radius:2px;overflow:hidden;margin:4px auto 0;width:70%;background:var(--blue)}
+.mix b{background:var(--acc)}
+.row{display:flex;gap:5px;justify-content:center;margin-bottom:7px}
+.k{flex:1;max-width:34px;min-height:42px;border:0;border-radius:6px;background:var(--key);color:var(--ink);font:500 17px Inter,sans-serif;box-shadow:0 1px 0 #0005;cursor:pointer;padding:0;touch-action:manipulation}
+.k:active{background:var(--acc);color:#fff}
+.k.w{max-width:none;flex:1.6;font-size:14px;background:var(--kw)}.k.sp{max-width:none;flex:6;font-size:14px}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}
+.ex button{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.tag{font:600 13px Inter,sans-serif;padding:2px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:12.5px;color:var(--soft)}th:first-child,td:first-child{text-align:left}
+td.w{font-weight:600}tr.top3 td.w{color:var(--acc)}
+.pbar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.pbar span{display:flex;height:8px;border-radius:4px;overflow:hidden}
+.pbar i{display:block;height:8px;background:var(--blue)}.pbar i.c{background:var(--acc)}
+.leg{display:flex;gap:14px;font-size:12.5px;color:var(--soft);margin-top:8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--blue)}.leg i.c{background:var(--acc)}
+.zero{color:var(--bad);font-weight:600}
+.sag{display:grid;gap:clamp(16px,2vw,24px)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0 4px;font-size:14px}
+.ctl input[type=range]{width:140px;accent-color:var(--acc);vertical-align:middle}
+.ctl button,.mini{font:600 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.tag.yeni{border-color:var(--acc);color:var(--acc)}
+.ob{color:var(--acc)}
+#onb-liste{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px;margin-top:16px}
+.sum div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--soft)}
+.sum b{display:block;font:800 30px Manrope,sans-serif;color:var(--ink)}
+.sum small{display:block;margin-top:2px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.live{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block;margin-right:6px;animation:nab 1.6s ease-in-out infinite}
+@keyframes nab{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.live{animation:none}}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.phone{max-width:420px;margin:auto}.tools{justify-content:flex-start}}
+@media(max-width:600px){.hide-s{display:none}table{font-size:13px}.seg button{padding:9px 11px;font-size:14px}.phone{border-radius:30px;padding:10px}.k{min-height:40px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div><h1 data-i="baslik"></h1>
+      <p data-i="altbaslik"></p></div>
+    <div><div class="tools">
+        <div class="seg"><button id="m-haber" aria-pressed="true" data-i="haber"></button><button id="m-vikipedi" aria-pressed="false" data-i="vikipedi"></button></div>
+      </div>
+      <div class="stats" id="stats"></div></div>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="bar"><span>09:41</span><span>n = 3</span></div>
+        <textarea id="metin" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Metin">kredi kartı </textarea>
+        <div class="kbd"><div class="sug" id="sug"></div><div id="keys"></div></div>
+      </div></div>
+      <div class="ex" id="ornekler"></div>
+    </div>
+    <div class="sag">
+    <div class="panel">
+      <div class="ph"><h2><span class="live" aria-hidden="true"></span><span data-i="olcumBaslik"></span></h2><button class="mini" id="olc-sil" data-i="sifirla"></button></div>
+      <p class="note" style="margin:0" data-i="olcumNot"></p>
+      <div class="sum" id="olcum"></div>
+    </div>
+    <div class="panel">
+      <h2 data-i="nedenBaslik"></h2>
+      <p id="ctx"></p>
+      <p class="formula">P<sub>interp</sub>(w | h) = λ<sub>1</sub>·P<sub>Laplace</sub>(w) + λ<sub>2</sub>·P<sub>MLE</sub>(w | w<sub>−1</sub>) + λ<sub>3</sub>·P<sub>MLE</sub>(w | w<sub>−2</sub> w<sub>−1</sub>)</p>
+      <div class="scroll"><table id="aday"></table></div>
+      <div class="leg" id="leg"></div>
+      <p class="note" data-i="nedenNot"></p>
+    </div>
+    <div class="panel">
+      <h2 data-i="onbBaslik"></h2>
+      <p class="note" style="margin:0" data-i="onbNot"></p>
+      <div class="ctl"><label><input type="checkbox" id="onb-ac" checked> <span data-i="acik"></span></label>
+        <label>λ<sub>c</sub> <input type="range" id="onb-lc" min="0" max="0.5" step="0.01"> <b id="onb-lc-d"></b></label>
+        <button id="onb-sil" data-i="unut"></button></div>
+      <p class="formula">P(w | h) = (1 − λ<sub>c</sub>)·P<sub>interp</sub>(w | h) + λ<sub>c</sub>·P<sub>cache</sub>(w), &nbsp; P<sub>cache</sub>(w) = C<sub>K</sub>(w) / K</p>
+      <div id="onb-liste"></div>
+    </div></div>
+  </div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><div class="panel">
+  <h2 data-i="zincirBaslik"></h2>
+  <p class="formula" data-i="zincirNot"></p>
+  <div class="scroll"><table id="zincir"></table></div>
+  <div class="sum" id="ozet"></div>
+</div></div></section>
+<footer class="band" style="padding-top:0"><div class="wrap"><span id="durum"></span><br>
+  <span data-i="altbilgi"></span></div></footer>
+
+<script type="text/plain" id="veri">__VERI__</script>
+<script>/* fflate 0.8.2 (MIT) — gzip açıcı */__FFLATE__</script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+let M = {}, m = null, ad = "haber";
+
+// 0) ARAYÜZ METİNLERİ
+const T = {
+  tr: {
+    baslik: "Klavyen aklını nasıl okuyor?",
+    altbaslik: "Türkçe bigram/trigram dil modeli ile sonraki kelime tahmini. Model, son iki kelimeye bakarak (Markov varsayımı) en olası 3 kelimeyi önerir.",
+    haber: "Haber derlemi", vikipedi: "Vikipedi derlemi",
+    stats: (N, V, l) => `${N} belirteç · sözlük V = ${V} · λ = ${l}`,
+    yukleniyor: "Model yükleniyor…", aciliyor: "Model verisi açılıyor…",
+    hazir: "Model hazır. Tab tuşu ilk öneriyi kabul eder.", hata: e => "Model açılamadı: " + e,
+    olcumBaslik: "Canlı ölçüm", sifirla: "Sıfırla",
+    olcumNot: "Siz yazdıkça klavye kendini ölçer: her kelimeye başlamadan önce gösterilen 3 öneriden biri tuttu mu, önerileri kabul ederek kaç tuş vuruşu kurtardınız?",
+    kelime: "Yazılan kelime", isabet: "İlk-3 isabet", tasarruf: "Tuş tasarrufu", kabul: "Kabul edilen öneri",
+    kabulOnb: n => `${n} tanesi önbellek katkılı`, tusNot: (k, t) => `${k} / ${t} tuş`, isabetNot: (h, n) => `${h} / ${n} kelime`,
+    nedenBaslik: "Neden bu öneriler?",
+    baglam: "Bağlam", onek: "önek",
+    tri: n => `Bu bağlam eğitimde <b>${n}</b> kez geçti → trigram kanıtı var.`,
+    triYok: "Bu bağlam eğitimde <b>hiç görülmedi</b> → bigram ve unigram'a dayanılıyor.",
+    onbDurum: (n, l) => `Önbellek: son <b>${n}</b> kelime · λ<sub>c</sub> = ${l} · <span class="ob">●</span> önbellekten katkı alan öneri`,
+    aday: "Aday kelime", yeni: "yeni",
+    nedenNot: "Turuncu satırlar klavyede gösterilen 3 öneridir; &lt;SAYI&gt;, &lt;UNK&gt; ve &lt;/s&gt; öneri çubuğunda gizlenir.",
+    legModel: "modelden gelen pay", legOnb: "önbellekten gelen pay",
+    onbBaslik: "Kişisel öğrenme (önbellek)",
+    onbNot: "Yazdığınız kelimeler son K kelimelik bir önbellekte tutulur. Yakın zamanda yazılan kelimeler, sözlükte olmasalar bile, yeniden önerilir. Öğrenilenler bu tarayıcıda saklanır.",
+    acik: "Açık", unut: "Unut", secilen: "(doğrulamada seçilen)",
+    onbListe: (n, K, f, y, g) => `Son ${n} kelime (K = ${K}) · ${f} farklı · ${y} tanesi sözlükte yok (turuncu) · geçmişte ${g} kelime`,
+    onbBos: "Henüz kelime yok. Yazdıkça burada birikir.",
+    zincirBaslik: "Cümlenin olasılığı: zincir kuralı",
+    zincirNot: "P(w<sub>1</sub>…w<sub>n</sub>) = Π P(w<sub>i</sub> | w<sub>i−2</sub> w<sub>i−1</sub>) · PP = P<sup>−1/n</sup>. Kırmızı değerler eğitimde hiç görülmemiş n-gramlardır: MLE bunlara 0 verir, cümlenin olasılığı 0, perplexity ∞ olur. Cümle . ! ? ile bitiyorsa sona &lt;/s&gt; eklenir.",
+    baglamS: "Bağlam", onbP: "P (önbellekli)", kelimeYazin: "Kelime yazın.",
+    ppEtiket: "Perplexity", sifirNot: n => `${n} sıfır olasılık → P(cümle) = 0`, onbli: "İnterpolasyon + önbellek", interp: "İnterpolasyon",
+    ornek: "Örnek:", bosluk: "boşluk", temizle: "temizle",
+    altbilgi: "Emine Şule Yılmaz · İlayda Bilen — Doğal Dil İşlemeye Giriş, Beykent Üniversitesi, 2026–2027 Güz. Veri: Sözcü Haber Derlemi 2014 (Bilkent), Turkish-WikiNER. İnternet olmadan çalışır."
+  }
+};
+const dil = "tr";
+const t = (k, ...a) => { const v = T[dil][k]; return typeof v === "function" ? v(...a) : v; };
+const sayi = x => x.toLocaleString("tr-TR");
+function metinleriYaz() {
+  document.querySelectorAll("[data-i]").forEach(el => el.innerHTML = t(el.dataset.i));
+  klavyeCiz();
+  $("#stats").textContent = t("yukleniyor");
+}
+
+// 1) ÖN İŞLEME — Python'dakiyle aynı: Türkçe küçük harf, kelimeleri ayır, sayılar <SAYI>
+const belirtec = s => (s.replace(/I/g, "ı").replace(/İ/g, "i").toLocaleLowerCase("tr-TR").replace(/’/g, "'")
+  .match(/\p{L}+(?:'\p{L}+)*|[0-9]+(?:[.,:][0-9]+)*(?:'\p{L}+)?/gu) || []).map(t => /[0-9]/.test(t) ? "<SAYI>" : t);
+const id = w => w === "<s>" ? -1 : (m.idx.get(w) ?? m.idx.get("<UNK>"));   // kelime → numara (<s> = -1)
+const kel = i => i === -1 ? "<s>" : m.kelimeler[i];                        // numara → kelime
+
+// 2) SAYIMLAR — bir bağlamın listesi [toplam, kelime, sayı, kelime, sayı, ...]
+function devam(tip, bag) {
+  const a = m[tip][bag] || [0], map = new Map();
+  for (let i = 1; i < a.length; i += 2) map.set(a[i], a[i + 1]);
+  return {top: a[0], map};
+}
+
+// 3) OLASILIK — interpolasyon: λ1·Laplace unigram + λ2·MLE bigram + λ3·MLE trigram (ngram.py'deki interp ile aynı)
+function olas(w, h2, h1) {
+  const [l1, l2, l3] = m.lambdalar, b = devam("bi", h1), t = devam("tri", h2 + " " + h1);
+  const cb = b.map.get(w) || 0, ct = t.map.get(w) || 0;
+  const pb = b.top ? cb / b.top : 0, pt = t.top ? ct / t.top : 0;
+  return {w, cb, ct, Cb: b.top, Ct: t.top, pb, pt, p: l1 * (m.uni[w] + 1) / (m.N + m.V) + l2 * pb + l3 * pt};
+}
+
+// 4) ÖNERİ — son iki kelime bağlam; adaylar olasılığa göre sıralanır
+function oner(tok, onek) {
+  const [h2, h1] = [-1, -1, ...tok.map(id)].slice(-2);
+  const aday = new Set(), yeni = new Set(), ob = onbellek([...gecmis, ...tok], false);
+  if (onek) m.kelimeler.forEach((w, i) => w.startsWith(onek) && aday.add(i));   // yarım kelime: önekle başlayanlar
+  else {
+    [...devam("tri", h2 + " " + h1).map.keys()].slice(0, 60).forEach(w => aday.add(w));
+    [...devam("bi", h1).map.keys()].slice(0, 60).forEach(w => aday.add(w));
+    for (let i = 0; i < 25; i++) aday.add(i);                                      // en sık kelimeler
+  }
+  if (lc()) [...ob.say].sort((a, b) => b[1] - a[1]).map(([s]) => s)               // önbellekteki kelimeler de aday
+    .filter(s => onek ? s.startsWith(onek) : true).slice(0, onek ? 1e9 : 20)
+    .forEach(s => m.idx.has(s) ? aday.add(m.idx.get(s)) : yeni.add(s));            // sözlükte yoksa: yeni kelime
+  const liste = [...[...aday].map(w => ({...olas(w, h2, h1), s: kel(w)})),
+    ...[...yeni].map(s => ({w: null, s, cb: 0, ct: 0, pb: 0, pt: 0, p: 0, yeni: true}))]
+    .map(x => karistir(x, ob)).sort((a, b) => b.p - a.p);
+  return {h2, h1, ob, liste, oneriler: liste.filter(x => !["<UNK>", "</s>", "<SAYI>"].includes(x.s)).slice(0, 3)};
+}
+
+// 6) KİŞİSEL ÖĞRENME — önbellek modeli (onbellek.py ile aynı hesap)
+//    P = (1 − λc)·P_interp + λc·C(w)/K; λc ve K doğrulama kümesinde seçildi
+const ONB = {haber: {lc: 0.1, K: 100}, vikipedi: {lc: 0.02, K: 25}};
+const DIS = new Set(["<s>", "</s>", "<SAYI>", "<UNK>"]);                          // önbelleğe girmeyenler
+let gecmis = [];                                                                  // önceki metinlerde yazılanlar
+try { gecmis = JSON.parse(localStorage.getItem("klavye-onbellek") || "[]"); } catch (e) {}
+const sakla = () => { try { localStorage.setItem("klavye-onbellek", JSON.stringify(gecmis)); } catch (e) {} };
+const lc = () => $("#onb-ac").checked ? Number($("#onb-lc").value) : 0;
+function onbellek(kelimeler, sadeceSozluk) {     // son K kelime ve sayıları
+  const son = kelimeler.filter(w => !DIS.has(w) && (!sadeceSozluk || m.idx.has(w))).slice(-ONB[ad].K), say = new Map();
+  son.forEach(w => say.set(w, (say.get(w) || 0) + 1));
+  return {say, n: son.length};
+}
+function karistir(x, ob) {                       // önbellek boşsa λc = 0 (yoksa olasılıklar toplamı 1'den küçük kalır)
+  const l = ob.n ? lc() : 0;
+  x.pi = x.p; x.pc = ob.n ? (ob.say.get(x.s) || 0) / ob.n : 0; x.p = (1 - l) * x.pi + l * x.pc;
+  x.pm = (1 - l) * x.pi; x.po = l * x.pc;          // görselleştirme: modelden ve önbellekten gelen pay
+  return x;
+}
+function ogren() {                               // metin silinmeden önce kelimeleri geçmişe ekle
+  const txt = $("#metin").value, tok = belirtec(txt);
+  if (/[\p{L}']$/u.test(txt)) tok.pop();          // yarım kalan son kelime öğrenilmez
+  gecmis = [...gecmis, ...tok.filter(w => !DIS.has(w))].slice(-2000);
+  sakla();
+}
+
+// 7) CANLI ÖLÇÜM — yazarken ilk-3 isabeti ve tuş tasarrufu (raporda test kümesinde ölçülenin canlı hâli)
+const S = {kelime: 0, isabet: 0, kabul: 0, kabulOnb: 0, tus: 0, kazanc: 0};
+let tahmin = [], olculen = new Set();            // tahmin[i]: i. kelimeye başlamadan önce gösterilen 3 öneri
+const olcumSifirla = () => { Object.keys(S).forEach(k => S[k] = 0); tahmin = []; olculen = new Set(); olcumCiz(); };
+const metinDegisti = () => { tahmin = []; olculen = new Set(); };   // örnek seçilince/temizlenince eski tahminler geçersiz
+function olc(txt, tok, onek, r) {
+  if (!onek) tahmin[tok.length] ??= r.oneriler.map(x => x.s);
+  const tamam = tok.length;                                       // tamamlanmış kelime sayısı (yarım kelime zaten çıkarıldı)
+  for (let i = 0; i < tamam; i++) {
+    const anahtar = i + "|" + tok[i];
+    if (olculen.has(anahtar) || !tahmin[i] || DIS.has(tok[i])) continue;
+    if (i === tamam - 1 && !/\s$/.test(txt) && !onek) continue;   // son kelime bitmeden ölçme
+    olculen.add(anahtar); S.kelime++; S.tus += tok[i].length + 1;
+    if (tahmin[i].includes(tok[i])) S.isabet++;
+  }
+  olcumCiz();
+}
+function olcumCiz() {
+  const yz = (a, b) => b ? "%" + (100 * a / b).toLocaleString("tr-TR", {minimumFractionDigits: 1, maximumFractionDigits: 1}) : "—";
+  $("#olcum").innerHTML = [
+    [t("kelime"), S.kelime, ""],
+    [t("isabet"), yz(S.isabet, S.kelime), S.kelime ? t("isabetNot", S.isabet, S.kelime) : ""],
+    [t("tasarruf"), yz(S.kazanc, S.tus), S.tus ? t("tusNot", S.kazanc, S.tus) : ""],
+    [t("kabul"), S.kabul, S.kabul ? t("kabulOnb", S.kabulOnb) : ""]
+  ].map(([a, v, n]) => `<div>${a}<b>${v}</b>${n ? `<small>${n}</small>` : ""}</div>`).join("");
+}
+
+const pct = p => (100 * p).toFixed(2) + "%";
+const fmtP = p => p === 0 ? '<span class="zero">0</span>' : p < .001 ? p.toExponential(1) : p.toFixed(4);
+let sonR = null;
+
+function ciz() {
+  const txt = $("#metin").value, tok = belirtec(txt);
+  const onek = /[\p{L}']$/u.test(txt) && tok.length ? tok.pop() : "";
+  const r = sonR = oner(tok, onek), ac = lc() > 0;
+  // öneri çubuğu: altındaki ince çizgi, olasılığın ne kadarının önbellekten geldiğini gösterir (turuncu)
+  $("#sug").innerHTML = [0, 1, 2].map(i => { const x = r.oneriler[i]; if (!x) return `<button class="chip" disabled></button>`;
+    const pay = x.p ? Math.round(100 * x.po / x.p) : 0;
+    return `<button class="chip ${i ? "" : "on"}" data-w="${esc(x.s)}" data-onb="${x.po > 0 ? 1 : 0}">${esc(x.s)}<small>%${(100 * x.p).toFixed(1).replace(".", ",")}${x.pc ? ' <span class="ob">●</span>' : ""}</small>${ac ? `<span class="mix"><b style="width:${pay}%"></b></span>` : ""}</button>`; }).join("");
+  // "neden bu öneriler" tablosu
+  const Ct = devam("tri", r.h2 + " " + r.h1).top;
+  $("#ctx").innerHTML = `${t("baglam")}: <span class="tag">${esc(kel(r.h2))}</span> <span class="tag">${esc(kel(r.h1))}</span>` +
+    (onek ? ` · ${t("onek")} <span class="tag">${esc(onek)}…</span>` : "") + "<br>" + (Ct ? t("tri", Ct) : t("triYok")) +
+    (ac ? "<br>" + t("onbDurum", r.ob.n, lc().toFixed(2)) : "");
+  const ilk8 = r.liste.slice(0, 8), enBuyuk = ilk8[0]?.p || 1;
+  $("#aday").innerHTML = `<tr><th>${t("aday")}</th><th>C(trigram)</th><th class="hide-s">P<sub>MLE</sub> tri</th><th>C(bigram)</th><th class="hide-s">P<sub>MLE</sub> bi</th><th>P<sub>interp</sub></th>${ac ? "<th>P<sub>cache</sub></th><th>P</th>" : ""}</tr>` +
+    ilk8.map(x => `<tr class="${r.oneriler.includes(x) ? "top3" : ""}"><td class="w">${esc(x.s)}${x.yeni ? ` <span class="tag yeni">${t("yeni")}</span>` : ""}</td><td>${x.ct}</td><td class="hide-s">${x.pt.toFixed(3)}</td><td>${x.cb}</td><td class="hide-s">${x.pb.toFixed(3)}</td>` +
+      (ac ? `<td>${pct(x.pi)}</td><td>${pct(x.pc)}</td>` : "") +
+      `<td><div class="pbar"><span><i style="width:${Math.round(60 * x.pm / enBuyuk)}px"></i><i class="c" style="width:${Math.round(60 * x.po / enBuyuk)}px"></i></span>${pct(x.p)}</div></td></tr>`).join("");
+  $("#leg").innerHTML = ac ? `<span><i></i>${t("legModel")}</span><span><i class="c"></i>${t("legOnb")}</span>` : "";
+  liste(r.ob);
+  zincir(txt);
+  olc(txt, tok, onek, r);
+}
+
+// 5) ZİNCİR KURALI — her kelimenin olasılığı ve cümlenin perplexity'si
+function zincir(txt) {
+  const tok = belirtec(txt), ids = [-1, -1, ...tok.map(id)];
+  if (/[.!?]\s*$/.test(txt)) ids.push(m.idx.get("</s>"));
+  const log = {bi: 0, tri: 0, interp: 0, onb: 0}, sifir = {bi: 0, tri: 0}, ac = lc() > 0;
+  let satirlar = "";
+  for (let i = 2; i < ids.length; i++) {
+    const o = olas(ids[i], ids[i - 2], ids[i - 1]), yazilan = tok[i - 2] ?? "</s>";
+    o.pb ? log.bi += Math.log(o.pb) : sifir.bi++;
+    o.pt ? log.tri += Math.log(o.pt) : sifir.tri++;
+    log.interp += Math.log(o.p);
+    const ob = onbellek([...gecmis, ...tok.slice(0, i - 2)], true), l = ob.n ? lc() : 0;   // yalnızca önceki kelimeler
+    const po = (1 - l) * o.p + l * (ob.n ? (ob.say.get(kel(ids[i])) || 0) / ob.n : 0);
+    log.onb += Math.log(po);
+    satirlar += `<tr><td class="w">${esc(yazilan)}${kel(ids[i]) !== yazilan ? ` <span class="tag">${esc(kel(ids[i]))}</span>` : ""}</td><td>${esc(kel(ids[i - 2]))} ${esc(kel(ids[i - 1]))}</td><td>${o.ct}/${o.Ct}</td><td>${fmtP(o.pt)}</td><td>${o.cb}/${o.Cb}</td><td>${fmtP(o.pb)}</td><td>${fmtP(o.p)}</td>${ac ? `<td>${fmtP(po)}</td>` : ""}</tr>`;
+  }
+  const n = ids.length - 2;
+  $("#zincir").innerHTML = `<tr><th>w<sub>i</sub></th><th>${t("baglamS")}</th><th>C(tri)/C(${t("baglamS").toLowerCase()})</th><th>P<sub>MLE</sub> trigram</th><th>C(bi)/C(w<sub>i−1</sub>)</th><th>P<sub>MLE</sub> bigram</th><th>P<sub>interp</sub></th>${ac ? `<th>${t("onbP")}</th>` : ""}</tr>` + (satirlar || `<tr><td colspan="8">${t("kelimeYazin")}</td></tr>`);
+  const pp = (l, s) => !n ? "—" : s ? "∞" : Math.exp(-l / n).toLocaleString("tr", {maximumFractionDigits: 1});
+  $("#ozet").innerHTML = [["MLE bigram", pp(log.bi, sifir.bi), sifir.bi], ["MLE trigram", pp(log.tri, sifir.tri), sifir.tri], [t("interp"), pp(log.interp, 0), 0], ...(ac ? [[t("onbli"), pp(log.onb, 0), 0]] : [])]
+    .map(([a, v, s]) => `<div>${t("ppEtiket")} · ${a}<b>${v}</b>${s ? t("sifirNot", s) : ""}</div>`).join("");
+}
+
+// ETKİLEŞİM — öneriye tıklama, Tab, ekran klavyesi, örnekler, model seçimi
+function ekle(w, onbKatki) {
+  const t = $("#metin"), onek = (t.value.match(/[\p{L}']+$/u) || [""])[0], v = t.value.slice(0, t.value.length - onek.length);
+  S.kabul++; if (onbKatki) S.kabulOnb++;
+  S.kazanc += Math.max(0, w.length + 1 - onek.length);               // kurtarılan tuş: kelimenin geri kalanı + boşluk
+  t.value = (v && !/\s$/.test(v) ? v + " " : v) + w + " ";
+  t.focus(); ciz();
+}
+$("#sug").onclick = e => { const b = e.target.closest("[data-w]"); b && ekle(b.dataset.w, b.dataset.onb === "1"); };
+$("#metin").oninput = () => m && ciz();
+$("#metin").onkeydown = e => { const b = $("#sug [data-w]"); if (e.key === "Tab" && b) { e.preventDefault(); ekle(b.dataset.w, b.dataset.onb === "1"); } };
+
+function klavyeCiz() {
+  $("#keys").innerHTML = ["qwertyuıopğü", "asdfghjklşi", "⇧zxcvbnmöç⌫"].map(r => `<div class="row">${[...r].map(c => `<button class="k ${"⇧⌫".includes(c) ? "w" : ""}">${c}</button>`).join("")}</div>`).join("") +
+    `<div class="row"><button class="k w">.</button><button class="k sp" data-k=" ">${t("bosluk")}</button><button class="k w" data-k="sil">${t("temizle")}</button></div>`;
+}
+$("#keys").onclick = e => {
+  const b = e.target.closest(".k"); if (!b) return;
+  const tx = $("#metin"), k = b.dataset.k ?? b.textContent;
+  if (k === "sil") { ogren(); metinDegisti(); }
+  tx.value = k === "⌫" ? tx.value.slice(0, -1) : k === "sil" ? "" : k === "⇧" ? tx.value : tx.value + k;
+  if (m) ciz();
+};
+
+const ORNEK = {
+  haber: ["kredi kartı ", "hava durumu ", "trafik kazası ", "üniversite ", "istanbul boğazı ", "kedi gökyüzüne şarkı söyledi."],
+  vikipedi: ["doğu karadeniz ", "en iyi film ", "dünya kupası ", "olimpiyat oyunları ", "ödülü ", "kedi gökyüzüne şarkı söyledi."]
+};
+$("#ornekler").onclick = e => { const b = e.target.closest("button"); if (b) { ogren(); metinDegisti(); $("#metin").value = b.dataset.s; ciz(); } };
+addEventListener("pagehide", ogren);
+$("#onb-ac").onchange = $("#onb-lc").oninput = () => { $("#onb-lc-d").textContent = Number($("#onb-lc").value).toFixed(2); m && ciz(); };
+$("#onb-sil").onclick = () => { gecmis = []; sakla(); $("#metin").value = ""; metinDegisti(); m && ciz(); };
+$("#olc-sil").onclick = olcumSifirla;
+function liste(ob) {                             // önbellekteki kelimeler (sayıya göre)
+  const yeniSay = [...ob.say.keys()].filter(w => !m.idx.has(w)).length;
+  $("#onb-liste").innerHTML = ob.n ? `<span class="note" style="width:100%">${t("onbListe", ob.n, ONB[ad].K, ob.say.size, yeniSay, gecmis.length)}</span>` +
+    [...ob.say].sort((a, b) => b[1] - a[1]).slice(0, 24).map(([w, c]) => `<span class="tag ${m.idx.has(w) ? "" : "yeni"}">${esc(w)} ×${c}</span>`).join("")
+    : `<span class="note">${t("onbBos")}</span>`;
+}
+function sec(yeni) {
+  if (yeni !== ad) metinDegisti();
+  ad = yeni; m = M[ad];
+  ["haber", "vikipedi"].forEach(k => $("#m-" + k).setAttribute("aria-pressed", k === ad));
+  $("#stats").textContent = t("stats", sayi(m.N), sayi(m.V), m.lambdalar.join(", "));
+  if (!$("#onb-lc").dataset.ad || $("#onb-lc").dataset.ad !== ad) { $("#onb-lc").value = ONB[ad].lc; $("#onb-lc").dataset.ad = ad; }
+  $("#onb-lc-d").textContent = Number($("#onb-lc").value).toFixed(2) + (Number($("#onb-lc").value) === ONB[ad].lc ? " " + t("secilen") : "");
+  $("#ornekler").innerHTML = t("ornek") + " " + ORNEK[ad].map(s => `<button data-s="${esc(s)}">${esc(s.trim())}</button>`).join("");
+  ciz();
+}
+$("#m-haber").onclick = () => M.haber && sec("haber");
+$("#m-vikipedi").onclick = () => M.vikipedi && sec("vikipedi");
+metinleriYaz();
+$("#durum").textContent = t("aciliyor");
+olcumCiz();
+
+// MODELİ YÜKLE — gzip'li sayımlar gömülü fflate kütüphanesiyle açılır (tüm tarayıcılarda, telefonda da çalışır)
+setTimeout(() => {
+  try {
+    const ham = atob($("#veri").textContent.trim()), bin = new Uint8Array(ham.length);
+    for (let i = 0; i < ham.length; i++) bin[i] = ham.charCodeAt(i);
+    const veri = JSON.parse(new TextDecoder().decode(fflate.gunzipSync(bin)));
+    for (const k in veri) M[k] = {...veri[k], idx: new Map(veri[k].kelimeler.map((w, i) => [w, i]))};
+    $("#durum").textContent = t("hazir");
+    sec("haber");
+  } catch (err) { $("#durum").textContent = t("hata", err.message); }
+}, 30);
+
+// PWA — web sunucusundan (ör. GitHub Pages) açılınca ana ekrana eklenebilir ve çevrimdışı çalışır.
+// Dosya çift tıklanarak açılınca (file://) bu kısım devre dışı kalır; uygulama yine çalışır.
+if (location.protocol.startsWith("http")) {
+  const l = document.createElement("link"); l.rel = "manifest"; l.href = "manifest.webmanifest"; document.head.append(l);
+  const a = document.createElement("link"); a.rel = "apple-touch-icon"; a.href = "icon-192.png"; document.head.append(a);
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
